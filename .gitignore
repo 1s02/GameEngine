@@ -8,3 +8,12 @@ save.properties
 .DS_Store
 engine-build/
 *.jar
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+secrets.properties
+credentials.json
