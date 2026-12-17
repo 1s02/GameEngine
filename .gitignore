@@ -6,3 +6,5 @@ target/
 *.log
 save.properties
 .DS_Store
+engine-build/
+*.jar
