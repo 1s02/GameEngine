@@ -1,3 +1,5 @@
+import engine.math.Vector2;
+
 public class Camera {
     private Vector2 position = new Vector2(0,0);
     private double zoom = 1;

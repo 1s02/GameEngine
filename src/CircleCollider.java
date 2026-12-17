@@ -1,3 +1,5 @@
+import engine.math.Vector2;
+
 public class CircleCollider extends Collider {
     private double radius;
     public CircleCollider(GameObject owner, double radius){

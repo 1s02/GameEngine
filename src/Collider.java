@@ -1,3 +1,5 @@
+import engine.math.Vector2;
+
 public abstract class Collider {
     protected GameObject owner;
     protected Vector2 offset = new Vector2(0,0);

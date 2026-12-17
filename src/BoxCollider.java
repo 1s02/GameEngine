@@ -1,3 +1,5 @@
+import engine.math.Vector2;
+
 public class BoxCollider extends Collider{
     private double width;
     private double height;

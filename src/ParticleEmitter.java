@@ -1,4 +1,5 @@
 import java.awt.Color;
+import engine.math.Vector2;
 
 public class ParticleEmitter {
     private ParticleManager particleManager;

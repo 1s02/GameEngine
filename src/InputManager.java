@@ -4,6 +4,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.util.HashMap;
+import engine.math.Vector2;
 
 public class InputManager implements KeyListener, MouseListener, MouseMotionListener{
     private boolean[] keys = new boolean[256];

@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import engine.math.Vector2;
 
 public class Engine{
     private JFrame window = new JFrame();

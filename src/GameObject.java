@@ -4,6 +4,7 @@ import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import engine.math.Vector2;
 
 public abstract class GameObject {
     protected Vector2 position;

@@ -1,6 +1,7 @@
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.AlphaComposite;
+import engine.math.Vector2;
 
 public class Particle {
     private Vector2 position;
