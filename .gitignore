@@ -1,0 +1,8 @@
+*.class
+bin/
+out/
+build/
+target/
+*.log
+save.properties
+.DS_Store
