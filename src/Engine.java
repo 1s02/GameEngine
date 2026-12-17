@@ -5,8 +5,11 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 import engine.assets.AssetManager;
+import engine.audio.AudioManager;
 import engine.core.GameObject;
+import engine.input.InputManager;
 import engine.math.Vector2;
+import engine.rendering.Camera;
 
 public class Engine{
     private JFrame window = new JFrame();

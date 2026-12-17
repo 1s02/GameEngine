@@ -1,10 +1,13 @@
+package engine.input;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.util.HashMap;
+
 import engine.math.Vector2;
+import engine.rendering.Camera;
 
 public class InputManager implements KeyListener, MouseListener, MouseMotionListener{
     private boolean[] keys = new boolean[256];

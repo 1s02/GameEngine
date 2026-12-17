@@ -1,5 +1,8 @@
 import java.awt.event.KeyEvent;
 
+import engine.audio.AudioManager;
+import engine.input.InputManager;
+
 public class Main {
     public static void main(String[] args){
         Engine e = new Engine("Game Engine V1.0", 500, 500);

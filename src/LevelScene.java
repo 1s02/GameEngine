@@ -5,6 +5,7 @@ import java.io.IOException;
 
 import engine.animation.Animation;
 import engine.assets.SpriteSheet;
+import engine.audio.AudioManager;
 import engine.collision.BoxCollider;
 import engine.math.Vector2;
 
