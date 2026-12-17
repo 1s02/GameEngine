@@ -1,7 +1,10 @@
 import javax.swing.*;
+
 import java.util.ArrayList;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+
+import engine.assets.AssetManager;
 import engine.core.GameObject;
 import engine.math.Vector2;
 

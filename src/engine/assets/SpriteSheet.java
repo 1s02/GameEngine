@@ -1,3 +1,4 @@
+package engine.assets;
 import java.awt.image.BufferedImage;
 
 public class SpriteSheet {
