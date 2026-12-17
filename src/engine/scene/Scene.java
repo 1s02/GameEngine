@@ -1,3 +1,6 @@
+package engine.scene;
+import engine.core.Engine;
+
 public abstract class Scene{
     protected Engine engine;
     protected String name;

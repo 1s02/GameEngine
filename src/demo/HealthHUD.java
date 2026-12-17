@@ -1,4 +1,7 @@
+package demo;
 import java.awt.Color;
+
+import engine.ui.ProgressBar;
 
 public class HealthHUD extends ProgressBar{
     private TestObject player;

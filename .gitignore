@@ -17,3 +17,4 @@ engine-build/
 *.jks
 secrets.properties
 credentials.json
+v2-build/

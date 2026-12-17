@@ -1,3 +1,4 @@
+package demo;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -7,8 +8,12 @@ import engine.animation.Animation;
 import engine.assets.SpriteSheet;
 import engine.audio.AudioManager;
 import engine.collision.BoxCollider;
+import engine.core.Engine;
 import engine.math.Vector2;
 import engine.particles.ParticleEmitter;
+import engine.scene.Scene;
+import engine.tilemap.TileMap;
+import engine.tilemap.TileSet;
 
 public class LevelScene extends Scene {
 

@@ -1,3 +1,6 @@
+package demo;
+import engine.ui.Label;
+
 public class ScoreHUD extends Label {
     private TestObject player;
 

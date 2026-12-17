@@ -1,6 +1,8 @@
+package demo;
 import java.awt.Color;
 import java.awt.Graphics;
 
+import engine.core.Engine;
 import engine.core.GameObject;
 
 public class Coin extends GameObject{

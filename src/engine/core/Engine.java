@@ -1,3 +1,4 @@
+package engine.core;
 import javax.swing.*;
 
 import java.util.ArrayList;
@@ -6,11 +7,14 @@ import java.awt.event.WindowEvent;
 
 import engine.assets.AssetManager;
 import engine.audio.AudioManager;
-import engine.core.GameObject;
 import engine.input.InputManager;
 import engine.math.Vector2;
 import engine.particles.ParticleManager;
+import engine.physics.PhysicsEngine;
 import engine.rendering.Camera;
+import engine.rendering.Renderer;
+import engine.scene.SceneManager;
+import engine.tilemap.TileMap;
 
 public class Engine{
     private JFrame window = new JFrame();

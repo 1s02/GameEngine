@@ -1,3 +1,4 @@
+package engine.rendering;
 
 import javax.swing.*;
 
@@ -5,7 +6,7 @@ import engine.collision.BoxCollider;
 import engine.collision.CircleCollider;
 import engine.core.GameObject;
 import engine.particles.ParticleManager;
-import engine.rendering.Camera;
+import engine.tilemap.TileMap;
 
 import java.awt.*;
 import java.util.ArrayList;

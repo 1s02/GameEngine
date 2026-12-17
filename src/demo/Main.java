@@ -1,7 +1,10 @@
+package demo;
 import java.awt.event.KeyEvent;
 
 import engine.audio.AudioManager;
+import engine.core.Engine;
 import engine.input.InputManager;
+import engine.scene.SceneManager;
 
 public class Main {
     public static void main(String[] args){

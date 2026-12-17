@@ -1,3 +1,4 @@
+package demo;
 import java.awt.Color;
 
 import engine.core.GameObject;

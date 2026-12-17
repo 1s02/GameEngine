@@ -1,5 +1,7 @@
+package demo;
 import java.awt.Color;
 
+import engine.core.Engine;
 import engine.core.GameObject;
 
 public class HealthPotion extends GameObject{

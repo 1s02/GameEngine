@@ -1,4 +1,7 @@
+package engine.scene;
 import java.util.HashMap;
+
+import engine.core.Engine;
 
 public class SceneManager {
     private Engine engine;

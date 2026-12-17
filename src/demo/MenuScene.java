@@ -1,3 +1,9 @@
+package demo;
+import engine.core.Engine;
+import engine.scene.Scene;
+import engine.ui.Button;
+import engine.ui.Panel;
+
 public class MenuScene extends Scene {
 
     public MenuScene(Engine engine){

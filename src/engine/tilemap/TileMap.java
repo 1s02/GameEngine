@@ -1,6 +1,8 @@
+package engine.tilemap;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
+import engine.core.Engine;
 import engine.core.StaticObject;
 import engine.rendering.Camera;
 
