@@ -9,10 +9,10 @@ public class Main {
 
         AudioManager audio = e.getAudioManager();
 
-        audio.loadSound("jump", "src/audio/jump.wav");
-        audio.loadSound("coin", "src/audio/coin.wav");
-        audio.loadSound("damage", "src/audio/damage.wav");
-        audio.loadSound("music", "src/audio/music.wav");
+        audio.loadSound("jump", "src/audios/jump.wav");
+        audio.loadSound("coin", "src/audios/coin.wav");
+        audio.loadSound("damage", "src/audios/damage.wav");
+        audio.loadSound("music", "src/audios/music.wav");
 
         InputManager im = e.getInputManager();
 

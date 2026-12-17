@@ -1,4 +1,6 @@
+package engine.particles;
 import java.awt.Color;
+
 import engine.math.Vector2;
 
 public class ParticleEmitter {

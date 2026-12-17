@@ -9,6 +9,7 @@ import engine.audio.AudioManager;
 import engine.core.GameObject;
 import engine.input.InputManager;
 import engine.math.Vector2;
+import engine.particles.ParticleManager;
 import engine.rendering.Camera;
 
 public class Engine{

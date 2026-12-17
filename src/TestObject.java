@@ -5,6 +5,7 @@ import engine.audio.AudioManager;
 import engine.core.GameObject;
 import engine.input.InputManager;
 import engine.math.Vector2;
+import engine.particles.ParticleManager;
 
 public class TestObject extends GameObject {
 

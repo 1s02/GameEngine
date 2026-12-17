@@ -8,6 +8,7 @@ import engine.assets.SpriteSheet;
 import engine.audio.AudioManager;
 import engine.collision.BoxCollider;
 import engine.math.Vector2;
+import engine.particles.ParticleEmitter;
 
 public class LevelScene extends Scene {
 
