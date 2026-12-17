@@ -1,9 +1,13 @@
+package engine.core;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import engine.animation.Animation;
+import engine.collision.BoxCollider;
+import engine.collision.Collider;
 import engine.math.Vector2;
 
 public abstract class GameObject {

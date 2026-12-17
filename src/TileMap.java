@@ -1,6 +1,8 @@
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
+import engine.core.StaticObject;
+
 public class TileMap {
     private int[][] tiles;
     private int rows;

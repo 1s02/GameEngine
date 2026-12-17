@@ -1,4 +1,8 @@
 import java.util.ArrayList;
+
+import engine.collision.BoxCollider;
+import engine.collision.CircleCollider;
+import engine.core.GameObject;
 import engine.math.Vector2;
 
 public class PhysicsEngine {

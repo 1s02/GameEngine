@@ -1,5 +1,8 @@
 import java.awt.Color;
 import java.awt.Graphics;
+
+import engine.collision.CircleCollider;
+import engine.core.GameObject;
 import engine.math.Vector2;
 
 public class PhysicsBall extends GameObject{

@@ -1,3 +1,5 @@
+package engine.collision;
+import engine.core.GameObject;
 import engine.math.Vector2;
 
 public class CircleCollider extends Collider {

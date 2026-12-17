@@ -1,3 +1,4 @@
+package engine.animation;
 import java.awt.image.BufferedImage;
 
 public class Animation {

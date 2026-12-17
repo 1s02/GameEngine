@@ -2,6 +2,9 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+
+import engine.animation.Animation;
+import engine.collision.BoxCollider;
 import engine.math.Vector2;
 
 public class LevelScene extends Scene {

@@ -1,5 +1,7 @@
 import java.awt.Color;
 
+import engine.core.GameObject;
+
 public class Spike extends GameObject{
     public Spike(double x, double y, double width, double height){
         super(x,y,width,height);

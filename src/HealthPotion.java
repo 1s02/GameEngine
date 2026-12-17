@@ -1,5 +1,7 @@
 import java.awt.Color;
 
+import engine.core.GameObject;
+
 public class HealthPotion extends GameObject{
     private Engine engine;
     public HealthPotion(double x, double y, double width, double height, Engine engine){

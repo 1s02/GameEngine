@@ -1,4 +1,6 @@
 import java.awt.Color;
+
+import engine.core.GameObject;
 public class PhysicsBox extends GameObject{
 
     public PhysicsBox(double x, double y, double width, double height){

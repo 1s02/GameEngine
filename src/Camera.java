@@ -1,3 +1,4 @@
+import engine.core.GameObject;
 import engine.math.Vector2;
 
 public class Camera {
