@@ -1,0 +1,34 @@
+import java.awt.event.KeyEvent;
+
+public class Main {
+    public static void main(String[] args){
+        Engine e = new Engine("Game Engine V1.0", 500, 500);
+
+        AudioManager audio = e.getAudioManager();
+
+        audio.loadSound("jump", "src/audio/jump.wav");
+        audio.loadSound("coin", "src/audio/coin.wav");
+        audio.loadSound("damage", "src/audio/damage.wav");
+        audio.loadSound("music", "src/audio/music.wav");
+
+        InputManager im = e.getInputManager();
+
+        im.bindKey("moveLeft", KeyEvent.VK_A);
+        im.bindKey("moveRight", KeyEvent.VK_D);
+        im.bindKey("jump", KeyEvent.VK_W);
+        im.bindKey("pause", KeyEvent.VK_ESCAPE);
+        im.bindKey("back", KeyEvent.VK_M);
+
+        e.setShowStats(true);
+        e.setDebugColliders(false);
+
+        SceneManager sm = e.getSceneManager();
+
+        sm.addScene(new MenuScene(e));
+        sm.addScene(new LevelScene(e));
+
+        sm.switchScene("menu");
+
+        e.start();
+    }
+}
