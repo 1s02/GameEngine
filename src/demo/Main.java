@@ -8,7 +8,7 @@ import engine.scene.SceneManager;
 
 public class Main {
     public static void main(String[] args){
-        Engine e = new Engine("Game Engine V1.0", 500, 500);
+        Engine e = new Engine("Game Engine V2.0", 500, 500);
 
         AudioManager audio = e.getAudioManager();
 
