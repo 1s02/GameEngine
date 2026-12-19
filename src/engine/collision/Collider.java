@@ -19,4 +19,5 @@ public abstract class Collider {
         return owner.getPosition().add(offset);
     }
     
+    public abstract AABB getAABB();
 }

@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-
+import engine.debug.PerformanceProfiler;
 import engine.assets.AssetManager;
 import engine.audio.AudioManager;
 import engine.input.InputManager;
@@ -46,6 +46,7 @@ public class Engine{
     private SceneManager sceneManager = new SceneManager(this);
     private ParticleManager particleManager = new ParticleManager();
     private TileMap tileMap;
+    private final PerformanceProfiler profiler = new PerformanceProfiler();
     
 
     public Engine(String title, int width, int height) {
@@ -72,33 +73,55 @@ public class Engine{
     }
 
     private void fixedUpdate(){
+        profiler.start("fixedUpdate");
+        profiler.start("scene");
+
         sceneManager.processSceneTransition();
-        for (GameObject object : objectsToAdd){
+        for(GameObject object : objectsToAdd){
             gameObjects.add(object);
         }
+
         objectsToAdd.clear();
         sceneManager.update();
-        for (GameObject object : gameObjects) {
+        profiler.end("scene");
+        profiler.start("objects");
+
+        for(GameObject object : gameObjects){
             if(!object.getActive()) continue;
             object.setPreviousPosition(new Vector2(object.getX(), object.getY()));
             object.update();
-            if(object.getAnimation() != null){object.getAnimation().update();}
+            if(object.getAnimation() != null){
+                object.getAnimation().update();
+            }
             pe.update(object, worldHeight, worldWidth, fixedTimeStep);
         }
+        profiler.end("objects");
+
+        profiler.start("collisions");
         pe.handleCollisions(gameObjects);
+        profiler.end("collisions");
+        profiler.start("particles");
         particleManager.update(fixedTimeStep);
-        for (GameObject object : objectsToRemove){
+        profiler.end("particles");
+
+        for(GameObject object : objectsToRemove){
             gameObjects.remove(object);
         }
         objectsToRemove.clear();
+        profiler.start("camera");
         GameObject target = camera.getTarget();
-        if (target != null && target.getActive() && gameObjects.contains(target)) {
-            camera.follow(target, renderer.getWidth(), renderer.getHeight());
+        if(target != null && target.getActive() && gameObjects.contains(target)){
+            camera.follow(target,renderer.getWidth(),renderer.getHeight());
         }
-        camera.clampToWorld(worldWidth, worldHeight, renderer.getWidth(), renderer.getHeight());
+        camera.clampToWorld(worldWidth,worldHeight,renderer.getWidth(),renderer.getHeight());
+        profiler.end("camera");
         updateCounter++;
+        profiler.start("input");
         im.resetJustPressed();
+        profiler.end("input");
+        profiler.end("fixedUpdate");
     }
+ 
 
     public void update(){
         if(im.consumeActionJustPressed("pause")) togglePause();
@@ -120,7 +143,14 @@ public class Engine{
             renderer.calculateFPS(statsTimer);
             updateCounter = 0;
             statsTimer = 0;
-            if(showStats)window.setTitle(title + " | " + "FPS: " + getFPS() + "| " + "UPS: " + getUPS());
+            if(showStats){
+                window.setTitle(title + " | FPS: " + getFPS() + " | UPS: " + getUPS() + " | Objects: " + gameObjects.size());
+                if(profiler.isEnabled()){
+                    System.out.printf("Update: %.3f ms | Objects: %.3f ms | " + "Collisions: %.3f ms | Particles: %.3f ms | " + "Scene: %.3f ms | Camera: %.3f ms | " + "Input: %.3f ms%n", profiler.getTimeMillis("fixedUpdate"),profiler.getTimeMillis("objects"),profiler.getTimeMillis("collisions"),profiler.getTimeMillis("particles"),profiler.getTimeMillis("scene"),profiler.getTimeMillis("camera"),profiler.getTimeMillis("input"));
+                    System.out.printf("Pairs: %d | Filtered: %d | Checks: %d | " + "Detected: %d | Resolved: %d%n",pe.getPotentialPairs(),pe.getFilteredPairs(),pe.getCollisionChecks(),pe.getCollisionsDetected(),pe.getCollisionsResolved());
+                    System.out.printf("Spatial Hash: %s | Cell Size: %.1f | Cells: %d | Candidates: %d%n",pe.isSpatialHashEnabled() ? "ON" : "OFF",pe.getSpatialCellSize(),pe.getOccupiedCells(),pe.getBroadPhaseCandidates());                
+                }
+            }
         }
     } 
 
@@ -191,4 +221,5 @@ public class Engine{
         renderer.setTileMap(tileMap);
         if(tileMap != null) setWorldSize(tileMap.getWorldWidth(), tileMap.getWorldHeight());
     }
+    public PerformanceProfiler getProfiler(){return profiler;}
 }

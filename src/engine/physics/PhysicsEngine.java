@@ -1,14 +1,27 @@
 package engine.physics;
 import java.util.ArrayList;
-
 import engine.collision.BoxCollider;
 import engine.collision.CircleCollider;
 import engine.core.GameObject;
 import engine.math.Vector2;
+import engine.spatial.SpatialHash;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Arrays;
+import engine.collision.AABB;
 
 public class PhysicsEngine {
     private Vector2 gravity = new Vector2(0,1080);
     private double bounceThreshold = 30;
+    private long potentialPairs = 0;
+    private long filteredPairs = 0;
+    private long collisionChecks = 0;
+    private long collisionsDetected = 0;
+    private long collisionsResolved = 0;
+    private SpatialHash spatialHash = new SpatialHash(64);
+    private boolean spatialHashEnabled = true;
+    private long broadPhaseCandidates = 0;
+    private long occupiedCells = 0;
 
     public boolean isCircleColliding(CircleCollider a, CircleCollider b){
         Vector2 centerA = a.getCenter();
@@ -233,18 +246,23 @@ public class PhysicsEngine {
         return new Vector2(0, 0);
     }
 
-    public void handleCollisions(ArrayList<GameObject> gameObjects){
+    public void handleCollisionsBruteForce(ArrayList<GameObject> gameObjects){
+        resetCollisionStats();
         for (int i = 0; i < gameObjects.size(); i++) {
             for (int j = i + 1; j < gameObjects.size(); j++) {
+                potentialPairs++;
                 GameObject a = gameObjects.get(i);
                 GameObject b = gameObjects.get(j);
-                if(a.isStatic() && b.isStatic()) continue;
-                if(!a.getActive() || !b.getActive()) continue;
-                if(!a.getCollisionEnabled() || !b.getCollisionEnabled()) continue;
+                if(a.isStatic() && b.isStatic()){filteredPairs++; continue;}
+                if(!a.getActive() || !b.getActive()){filteredPairs++; continue;}
+                if(!a.getCollisionEnabled() || !b.getCollisionEnabled()){filteredPairs++; continue;}
+                collisionChecks++;
                 if (isColliding(a, b)) {
+                    collisionsDetected++;
                     a.onCollision(b);
                     b.onCollision(a);
                     if(!a.getIsTrigger() && !b.getIsTrigger()){
+                        collisionsResolved++;
                         resolveCollision(a,b);
                     }
                 }
@@ -346,5 +364,92 @@ public class PhysicsEngine {
         if(!b.isStatic() && normal.getY() <= -0.7 && vn <= 0.6) b.setOnGround(true);
         correctPenetration(a,b);
     }
+
+    public void resetCollisionStats(){
+        potentialPairs = 0;
+        filteredPairs = 0;
+        collisionChecks = 0;
+        collisionsDetected = 0;
+        collisionsResolved = 0;
+    }
+
+    private void handleCollisionsSpatial(ArrayList<GameObject> gameObjects){
+        resetCollisionStats();
+        int count = gameObjects.size();
+        potentialPairs = (long) count * (count - 1) / 2;
+        spatialHash.clear();
+        IdentityHashMap<GameObject, Integer> indices = new IdentityHashMap<>();
+        AABB[] bounds = new AABB[count];
+        for(int i = 0; i < count; i++){
+            GameObject object = gameObjects.get(i);
+            indices.put(object, i);
+            if(!object.getActive() || !object.getCollisionEnabled()) continue;
+            bounds[i] = object.getCollider().getAABB();
+            spatialHash.insert(object);
+        }
+        occupiedCells = spatialHash.getCellCount();
+        int[] candidateIndices = new int[count];
+        for(int i = 0; i < count; i++){
+            GameObject a = gameObjects.get(i);
+            if(bounds[i] == null ||!a.getActive() || !a.getCollisionEnabled()) continue;
+            HashSet<GameObject> nearby = spatialHash.query(bounds[i]);
+            int candidateCount = 0;
+            for(GameObject b : nearby){
+                int j = indices.get(b);
+                if(j <= i) continue;
+                if(a.isStatic() && b.isStatic()) continue;
+                candidateIndices[candidateCount] = j;
+                candidateCount++;
+            }
+            broadPhaseCandidates += candidateCount;
+            Arrays.sort(candidateIndices,0,candidateCount);
+            for(int k = 0; k < candidateCount; k++){
+                int j = candidateIndices[k];
+                GameObject b = gameObjects.get(j);
+                if(a.isStatic() && b.isStatic()) continue;
+                if(!a.getActive() || !b.getActive()) continue;
+                if(!a.getCollisionEnabled() || !b.getCollisionEnabled()) continue;            
+                if(!a.getCollider().getAABB().overlaps(b.getCollider().getAABB())) continue;
+                collisionChecks++;
+                if(isColliding(a, b)){
+                    collisionsDetected++;
+                    a.onCollision(b);
+                    b.onCollision(a);
+                    if(!a.getIsTrigger() && !b.getIsTrigger()){
+                        collisionsResolved++;
+                        resolveCollision(a, b);
+                    }
+                }
+            }
+        }
+        filteredPairs = potentialPairs - collisionChecks;
+    }
+
+    public void handleCollisions(ArrayList<GameObject> gameObjects){
+        broadPhaseCandidates = 0;
+        occupiedCells = 0;
+        if(spatialHashEnabled){
+            try{
+                handleCollisionsSpatial(gameObjects);
+            }catch(IllegalArgumentException e){
+                throw new IllegalStateException("Spatial collision processing failed", e);
+            }
+        }
+        else handleCollisionsBruteForce(gameObjects);
+    }
+
+    public boolean isSpatialHashEnabled(){return spatialHashEnabled;}
+    public void setSpatialHashEnabled(boolean enabled){spatialHashEnabled = enabled;}
+    public double getSpatialCellSize(){return spatialHash.getCellSize();}
+    public void setSpatialCellSize(double cellSize){spatialHash = new SpatialHash(cellSize);}
+    public long getBroadPhaseCandidates(){return broadPhaseCandidates;}
+    public long getOccupiedCells(){return occupiedCells;}
+    public long getPotentialPairs() {return potentialPairs;}
+    public long getFilteredPairs() {return filteredPairs;}
+    public long getCollisionChecks() {return collisionChecks;}
+    public long getCollisionsDetected() {return collisionsDetected;}
+    public long getCollisionsResolved() {return collisionsResolved;}
+
+    
 
 }
