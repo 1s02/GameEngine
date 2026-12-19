@@ -171,7 +171,7 @@ public class InputManager implements KeyListener, MouseListener, MouseMotionList
     };
 
     public Vector2 getMouseWorldPosition(Camera camera){
-        return camera.screenToWorld(getMousePosition());
+        return camera.renderScreenToWorld(getMousePosition());
     }
 
 }

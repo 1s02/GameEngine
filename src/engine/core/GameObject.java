@@ -8,7 +8,9 @@ import java.util.HashMap;
 import engine.animation.Animation;
 import engine.collision.BoxCollider;
 import engine.collision.Collider;
+import engine.math.MathUtils;
 import engine.math.Vector2;
+import engine.collision.AABB;
 
 public abstract class GameObject {
     protected Vector2 position;
@@ -27,7 +29,7 @@ public abstract class GameObject {
     protected Color color = Color.WHITE;
     protected boolean visible = true;
     protected boolean active = true;
-    protected int layer = 0;
+    private int layer = 0;
     protected BufferedImage sprite = null;
     protected float opacity = 1.0f;
     protected double rotation = 0;
@@ -43,6 +45,8 @@ public abstract class GameObject {
     protected Vector2 force = new Vector2(0, 0);
     protected double restitution = 0.0;
     protected Collider collider;
+    protected boolean viewportCullingEnabled = true;
+    private static long renderOrderVersion = 0;
 
 
     public GameObject(double x, double y, double width, double height){
@@ -123,7 +127,13 @@ public abstract class GameObject {
     public void setActive(boolean active){this.active = active;}
 
     public int getLayer() {return layer;}
-    public void setLayer(int layer) {this.layer = layer;}
+    public void setLayer(int layer) {
+        if(this.layer != layer){
+            this.layer = layer;
+            renderOrderVersion++;
+        }
+    }
+    public static long getRenderOrderVersion(){return renderOrderVersion;}
 
     public BufferedImage getSprite(){return sprite;}
 
@@ -208,4 +218,36 @@ public abstract class GameObject {
         if (collider == null || collider.getOwner() != this) return;
         this.collider = collider;
     }
+
+    public Vector2 getInterpolatedPosition(double alpha){
+        if(!Double.isFinite(alpha)) throw new IllegalArgumentException("Invalid alpha");
+        double a = MathUtils.clamp(alpha,0,1);
+        return previousPosition.lerp(position, a);
+    }
+
+    public void resetInterpolation(){
+        previousPosition = position.copy();
+    }
+
+    public AABB getRenderBounds(double alpha){
+        Vector2 renderPosition = isStatic() ? position : getInterpolatedPosition(alpha);
+        double centerX = renderPosition.getX() + width / 2.0;
+        double centerY = renderPosition.getY() + height / 2.0;
+        double halfWidth = Math.abs(width * scaleX) / 2.0;
+        double halfHeight = Math.abs(height * scaleY) / 2.0;
+
+        double extentX = halfWidth;
+        double extentY = halfHeight;
+        if(rotation != 0){
+            double radians = Math.toRadians(rotation);
+            double cos = Math.abs(Math.cos(radians));
+            double sin = Math.abs(Math.sin(radians));
+            extentX = halfWidth * cos + halfHeight * sin;
+            extentY = halfWidth * sin + halfHeight * cos;
+        }
+        return new AABB(centerX - extentX,centerY - extentY,centerX + extentX,centerY + extentY);
+    }
+
+    public boolean isViewportCullingEnabled(){return viewportCullingEnabled;}
+    public void setViewportCullingEnabled(boolean enabled){viewportCullingEnabled = enabled;}
 }

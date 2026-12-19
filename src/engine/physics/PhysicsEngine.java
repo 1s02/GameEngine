@@ -22,6 +22,10 @@ public class PhysicsEngine {
     private boolean spatialHashEnabled = true;
     private long broadPhaseCandidates = 0;
     private long occupiedCells = 0;
+    private final IdentityHashMap<GameObject, Integer> spatialIndices = new IdentityHashMap<>();
+    private final HashSet<GameObject> nearbyObjects =new HashSet<>();
+    private AABB[] spatialBounds = new AABB[0];
+    private int[] spatialCandidates = new int[0];
 
     public boolean isCircleColliding(CircleCollider a, CircleCollider b){
         Vector2 centerA = a.getCenter();
@@ -376,53 +380,62 @@ public class PhysicsEngine {
     private void handleCollisionsSpatial(ArrayList<GameObject> gameObjects){
         resetCollisionStats();
         int count = gameObjects.size();
-        potentialPairs = (long) count * (count - 1) / 2;
+        potentialPairs = (long)count * (count - 1) / 2;
         spatialHash.clear();
-        IdentityHashMap<GameObject, Integer> indices = new IdentityHashMap<>();
-        AABB[] bounds = new AABB[count];
-        for(int i = 0; i < count; i++){
-            GameObject object = gameObjects.get(i);
-            indices.put(object, i);
-            if(!object.getActive() || !object.getCollisionEnabled()) continue;
-            bounds[i] = object.getCollider().getAABB();
-            spatialHash.insert(object);
-        }
-        occupiedCells = spatialHash.getCellCount();
-        int[] candidateIndices = new int[count];
-        for(int i = 0; i < count; i++){
-            GameObject a = gameObjects.get(i);
-            if(bounds[i] == null ||!a.getActive() || !a.getCollisionEnabled()) continue;
-            HashSet<GameObject> nearby = spatialHash.query(bounds[i]);
-            int candidateCount = 0;
-            for(GameObject b : nearby){
-                int j = indices.get(b);
-                if(j <= i) continue;
-                if(a.isStatic() && b.isStatic()) continue;
-                candidateIndices[candidateCount] = j;
-                candidateCount++;
+        spatialIndices.clear();
+        nearbyObjects.clear();
+        ensureSpatialCapacity(count);
+
+        try{
+            for(int i = 0; i < count; i++){
+                GameObject object = gameObjects.get(i);
+                spatialIndices.put(object, i);
+                spatialBounds[i] = null;
+                if(!object.getActive() || !object.getCollisionEnabled()) continue;            
+                AABB bounds = object.getCollider().getAABB();
+                spatialBounds[i] = bounds;
+                spatialHash.insert(object, bounds);
             }
-            broadPhaseCandidates += candidateCount;
-            Arrays.sort(candidateIndices,0,candidateCount);
-            for(int k = 0; k < candidateCount; k++){
-                int j = candidateIndices[k];
-                GameObject b = gameObjects.get(j);
-                if(a.isStatic() && b.isStatic()) continue;
-                if(!a.getActive() || !b.getActive()) continue;
-                if(!a.getCollisionEnabled() || !b.getCollisionEnabled()) continue;            
-                if(!a.getCollider().getAABB().overlaps(b.getCollider().getAABB())) continue;
-                collisionChecks++;
-                if(isColliding(a, b)){
-                    collisionsDetected++;
-                    a.onCollision(b);
-                    b.onCollision(a);
-                    if(!a.getIsTrigger() && !b.getIsTrigger()){
-                        collisionsResolved++;
-                        resolveCollision(a, b);
+            occupiedCells = spatialHash.getCellCount();
+            for(int i = 0; i < count; i++){
+                GameObject a = gameObjects.get(i);
+                if(spatialBounds[i] == null || !a.getActive() || !a.getCollisionEnabled()) continue;
+                spatialHash.queryInto(spatialBounds[i],nearbyObjects);
+                int candidateCount = 0;
+                for(GameObject b : nearbyObjects){
+                    int j = spatialIndices.get(b);
+                    if(j <= i) continue;
+                    if(a.isStatic() && b.isStatic()) continue;
+                    spatialCandidates[candidateCount++] = j;
+                }
+                broadPhaseCandidates += candidateCount;
+                Arrays.sort(spatialCandidates,0,candidateCount);
+                for(int k = 0; k < candidateCount; k++){
+                    int j = spatialCandidates[k];
+                    GameObject b = gameObjects.get(j);
+                    if(a.isStatic() && b.isStatic()) continue;
+                    if(!a.getActive() || !b.getActive()) continue;
+                    if(!a.getCollisionEnabled() || !b.getCollisionEnabled()) continue;
+
+                    if(!a.getCollider().getAABB().overlaps(b.getCollider().getAABB())) continue;
+                    collisionChecks++;
+                    if(isColliding(a, b)){
+                        collisionsDetected++;
+                        a.onCollision(b);
+                        b.onCollision(a);
+                        if(!a.getIsTrigger() && !b.getIsTrigger()){
+                            collisionsResolved++;
+                            resolveCollision(a, b);
+                        }
                     }
                 }
             }
+            filteredPairs = potentialPairs - collisionChecks;
+        }finally{
+            spatialIndices.clear();
+            nearbyObjects.clear();
+            Arrays.fill(spatialBounds, 0, count, null);
         }
-        filteredPairs = potentialPairs - collisionChecks;
     }
 
     public void handleCollisions(ArrayList<GameObject> gameObjects){
@@ -436,6 +449,15 @@ public class PhysicsEngine {
             }
         }
         else handleCollisionsBruteForce(gameObjects);
+    }
+
+    private void ensureSpatialCapacity(int count){
+        if(spatialBounds.length < count){
+            spatialBounds = new AABB[count];
+        }
+        if(spatialCandidates.length < count){
+            spatialCandidates = new int[count];
+        }
     }
 
     public boolean isSpatialHashEnabled(){return spatialHashEnabled;}

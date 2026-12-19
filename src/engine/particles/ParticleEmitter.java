@@ -36,10 +36,12 @@ public class ParticleEmitter {
     
     public void update(double deltaTime){
         if(!active) return;
-        accumulator = accumulator + emissionRate * deltaTime;
-        while(accumulator >= 1){
-            particleManager.emitDirectional(position, color, 1, speed, size, lifetime, direction, spread);
-            accumulator -= 1;
+        if(!Double.isFinite(deltaTime) || deltaTime < 0){throw new IllegalArgumentException("Invalid delta time");}
+        accumulator += emissionRate * deltaTime;
+        int count = (int)accumulator;
+        if(count > 0){
+            particleManager.emitDirectional(position,color,count,speed,size,lifetime,direction,spread);
+            accumulator -= count;
         }
     }
 

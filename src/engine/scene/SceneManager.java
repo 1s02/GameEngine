@@ -25,11 +25,9 @@ public class SceneManager {
     public Scene getCurrentScene(){return currentScene;}
 
     public void switchScene(String name){
-        if(currentScene == scenes.get(name))return;
-        if(hasScene(name)){
-            if(getCurrentScene() != null)getCurrentScene().onExit();
-            pendingScene = scenes.get(name);
-        }
+        if(!hasScene(name)) return;
+        if(currentScene == scenes.get(name)) return;
+        pendingScene = scenes.get(name);
     }
 
     public void update(){
@@ -45,5 +43,6 @@ public class SceneManager {
         engine.clearObjectsImmediately();
         currentScene = tempScene;
         currentScene.onEnter();
+        engine.getCamera().resetInterpolation();
     }
 }

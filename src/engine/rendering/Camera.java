@@ -1,12 +1,16 @@
 package engine.rendering;
 import engine.core.GameObject;
 import engine.math.Vector2;
+import engine.math.MathUtils;
+import engine.collision.AABB;
 
 public class Camera {
     private Vector2 position = new Vector2(0,0);
     private double zoom = 1;
     private GameObject target = null;
     private double smoothness = 0.1;
+    private Vector2 previousPosition = new Vector2(0, 0);
+    private Vector2 renderPosition = new Vector2(0, 0);
 
     public void move(double x, double y){
         position = position.add(new Vector2(x,y));
@@ -43,6 +47,11 @@ public class Camera {
         if(zoom > 0){this.zoom = zoom;}
     }
 
+    public AABB getViewportBounds(double viewportWidth, double viewportHeight){
+        if(!Double.isFinite(viewportHeight) || !Double.isFinite(viewportWidth) || viewportWidth < 0 || viewportHeight <0);
+        return new AABB(getRenderX(),getRenderY(), getRenderX() + viewportWidth/zoom, getRenderY() + viewportWidth/zoom);
+    }
+
     public Vector2 getPosition(){return position;}
     public void setPosition(Vector2 position){this.position = position;}
 
@@ -58,6 +67,27 @@ public class Camera {
     public void setSmoothness(double smoothness){
         if(smoothness>0 && smoothness <=1) this.smoothness = smoothness;
     }
-
+    public void savePreviousPosition(){previousPosition = position.copy();}
+    public Vector2 getInterpolatedPosition(double alpha){
+        if(!Double.isFinite(alpha)) throw new IllegalArgumentException("Invalid alpha");
+        double a = MathUtils.clamp(alpha,0,1);
+        return previousPosition.lerp(position, a);
+    }
+    public void updateRenderPosition(double alpha){
+        renderPosition = getInterpolatedPosition(alpha);
+    }
+    public void resetInterpolation(){
+        previousPosition = position.copy();
+        renderPosition = position.copy();
+    }
+    public Vector2 renderWorldToScreen(Vector2 worldPosition){
+        return worldPosition.subtract(renderPosition).multiply(zoom);
+    }
+    public Vector2 renderScreenToWorld(Vector2 screenPosition){
+        return screenPosition.divide(zoom).add(renderPosition);
+    }
+    public Vector2 getRenderPosition(){return new Vector2(renderPosition.getX(),renderPosition.getY());}
+    public double getRenderX(){return renderPosition.getX();}
+    public double getRenderY(){return renderPosition.getY();}
 
 }

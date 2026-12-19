@@ -77,10 +77,10 @@ public class TileMap {
     public TileSet getTileSet(){return tileSet;}
 
     public void render(Graphics2D g, Camera camera, int viewportWidth, int viewportHeight){
-        int startColumn = Math.max(0, getColumn(camera.getX()));
-        int startRow = Math.max(0, getRow(camera.getY()));
-        int endColumn = Math.min(columns - 1,getColumn(camera.getX() + viewportWidth / camera.getZoom()));
-        int endRow = Math.min(rows - 1, getRow(camera.getY() + viewportHeight / camera.getZoom()));
+        int startColumn = Math.max(0, getColumn(camera.getRenderX()));
+        int startRow = Math.max(0, getRow(camera.getRenderY()));
+        int endColumn = Math.min(columns - 1,getColumn(camera.getRenderX() + viewportWidth / camera.getZoom()));
+        int endRow = Math.min(rows - 1, getRow(camera.getRenderY() + viewportHeight / camera.getZoom()));
         for(int row = startRow; row <= endRow; row++){
             for(int column = startColumn; column <= endColumn; column++){
                 int ids = getTile(row,column);
